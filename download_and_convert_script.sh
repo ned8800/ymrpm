@@ -18,6 +18,8 @@ GREEN='\033[0;32m' # Green color
 CYAN='\033[0;36m' #Cyan color
 NC='\033[0m'     # Reset to normal colors
 
+RPM_PACKAGING_AUTHOR="YMRPM building utility"
+
 validate_sudo_session() {
     # Attempt authentication silently
     echo "$1" | sudo -S -k whoami >/dev/null 2>&1
@@ -142,6 +144,8 @@ else
     echo -ne "${CYAN}yandex music desktop file does not exist.\n${NC}"
 fi
 
+# Add signature for package by YMRPM github building utility
+sed -i "2i Packager: $RPM_PACKAGING_AUTHOR" "./$yandex_music_alien_build_specname"
 
 echo -ne "${CYAN}\n<------------------------------------------------------>\n"
 echo "Building .rpm package"
