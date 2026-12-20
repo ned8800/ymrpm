@@ -33,6 +33,13 @@ The built packages are tested on Fedora 43.
 
 Latest built package located in [releases](https://github.com/ned8800/ymrpm/releases/latest) page.
 
+## Docker
+Build the .rpm package in a Docker container (Ubuntu 22.04 based):
+
+    docker compose run --rm --build
+
+The script runs as the `makerpm` user. The resulting .rpm package appears in the directory where you run the command. If your user UID/GID is not 1000, pass `USER_UID` and `USER_GID` build arguments: `USER_UID=1001 USER_GID=1001 docker compose run --rm --build`.
+
 ---
 
 ### -- ru --
@@ -67,4 +74,11 @@ Latest built package located in [releases](https://github.com/ned8800/ymrpm/rele
 Собранные пакеты протестированы на Fedora 43.
 
 Последний собранный пакет находится на странице [releases](https://github.com/ned8800/ymrpm/releases/latest) .
+
+## Docker
+Сборка .rpm-пакета в Docker-контейнере (на базе Ubuntu 22.04):
+
+    docker compose run --rm --build
+
+Скрипт выполняется под пользователем `makerpm`. Готовый .rpm-пакет появляется в директории, из которой запущена команда. Если UID/GID вашего пользователя отличается от 1000, передайте аргументы сборки `USER_UID` и `USER_GID`: `USER_UID=1001 USER_GID=1001 docker compose run --rm --build`.
 
