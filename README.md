@@ -34,11 +34,51 @@ The built packages are tested on Fedora 43.
 Latest built package located in [releases](https://github.com/ned8800/ymrpm/releases/latest) page.
 
 ## Docker
-Build the .rpm package in a Docker container (Ubuntu 22.04 based):
+The Docker container is the recommended way to build the package. It replaces the manual Ubuntu 22.04 VM setup described above.
 
-    docker compose run --rm --build ymrpm
+### Requirements
+- Linux x86_64 host with Docker Engine and the Docker Compose v2 plugin (`docker compose version` must work).
+- Internet access. The container downloads the latest Yandex Music `.deb` package.
+- Permission to run Docker: your user must be in the `docker` group (`sudo usermod -aG docker $USER`, then log in again), or run the commands with `sudo`.
 
-The script runs as the `makerpm` user. The resulting .rpm package appears in the directory where you run the command. If your user UID/GID is not 1000, pass `USER_UID` and `USER_GID` build arguments: `USER_UID=1001 USER_GID=1001 docker compose run --rm --build ymrpm`.
+### Installation
+1. Install Docker Engine and the Compose plugin: <https://docs.docker.com/engine/install/>.<br>
+   On Ubuntu: `sudo apt update && sudo apt install docker.io docker-compose-v2`.<br>
+   On Fedora with the Docker CE repository enabled: `sudo dnf install docker-ce docker-compose-plugin && sudo systemctl enable --now docker`.
+2. Check the installation:
+   ```bash
+   docker compose version
+   ```
+3. Clone the repository and go to its directory (or use your local copy):
+   ```bash
+   git clone https://github.com/ned8800/ymrpm.git
+   cd ymrpm
+   ```
+
+No other setup is needed. `Dockerfile` creates the build environment: Ubuntu 22.04, user `makerpm`, `alien`, `rpmbuild`, and the conversion script.
+
+### Launch
+In the repository directory, run:
+```bash
+docker compose run --rm --build ymrpm
+```
+The first build takes a few minutes. Then the script downloads the latest Yandex Music `.deb` package and converts it to `.rpm`. The file `yandexmusic-<version>-1.x86_64.rpm` appears in the current directory (the directory from which you run the command). The container is removed after it finishes.
+
+To get the package in another directory, point Compose to the Compose file:
+```bash
+cd ~/Downloads
+docker compose -f "/path/to/ymrpm/docker-compose.yaml" run --rm --build ymrpm
+```
+
+### Options and notes
+- `--rm` removes the container after it finishes.
+- `--build` rebuilds the image before launch. Use it after you update the script or the Dockerfile. If the image `ymrpm:local` is missing, Compose builds it automatically.
+- The script runs as user `makerpm` with passwordless `sudo`. No password is needed.
+- The container user must be able to write to the target directory. By default, the UID/GID of `makerpm` is 1000. If your UID/GID differ, set them (do not use `sudo`, because `sudo` drops these variables):
+  ```bash
+  USER_UID=$(id -u) USER_GID=$(id -g) docker compose run --rm --build ymrpm
+  ```
+- On SELinux systems (for example, Fedora), the mount option `:z` in `docker-compose.yaml` allows the container to write to the directory.
 
 ---
 
@@ -76,9 +116,49 @@ The script runs as the `makerpm` user. The resulting .rpm package appears in the
 Последний собранный пакет находится на странице [releases](https://github.com/ned8800/ymrpm/releases/latest) .
 
 ## Docker
-Сборка .rpm-пакета в Docker-контейнере (на базе Ubuntu 22.04):
+Docker-контейнер — рекомендуемый способ сборки пакета. Он заменяет ручную настройку виртуальной машины с Ubuntu 22.04, описанную выше.
 
-    docker compose run --rm --build ymrpm
+### Что нужно для работы
+- Хост Linux x86_64 с Docker Engine и плагином Docker Compose v2 (команда `docker compose version` должна работать).
+- Доступ в интернет: контейнер скачивает актуальный `.deb`-пакет Яндекс Музыки.
+- Право запускать Docker: ваш пользователь должен состоять в группе `docker` (`sudo usermod -aG docker $USER`, затем войдите в систему заново) или запускать команды через `sudo`.
 
-Скрипт выполняется под пользователем `makerpm`. Готовый .rpm-пакет появляется в директории, из которой запущена команда. Если UID/GID вашего пользователя отличается от 1000, передайте аргументы сборки `USER_UID` и `USER_GID`: `USER_UID=1001 USER_GID=1001 docker compose run --rm --build ymrpm`.
+### Установка
+1. Установите Docker Engine и плагин Compose: <https://docs.docker.com/engine/install/>.<br>
+   В Ubuntu: `sudo apt update && sudo apt install docker.io docker-compose-v2`.<br>
+   В Fedora с подключённым репозиторием Docker CE: `sudo dnf install docker-ce docker-compose-plugin && sudo systemctl enable --now docker`.
+2. Проверьте установку:
+   ```bash
+   docker compose version
+   ```
+3. Склонируйте репозиторий и перейдите в его каталог (или используйте локальную копию):
+   ```bash
+   git clone https://github.com/ned8800/ymrpm.git
+   cd ymrpm
+   ```
+
+Другая настройка не нужна. `Dockerfile` сам создаёт среду сборки: Ubuntu 22.04, пользователя `makerpm`, `alien`, `rpmbuild` и скрипт конвертации.
+
+### Запуск
+В каталоге репозитория выполните:
+```bash
+docker compose run --rm --build ymrpm
+```
+Первая сборка занимает несколько минут. Затем скрипт скачивает актуальный `.deb`-пакет Яндекс Музыки и конвертирует его в `.rpm`. Файл `yandexmusic-<версия>-1.x86_64.rpm` появляется в текущем каталоге (том, из которого запущена команда). После завершения контейнер удаляется.
+
+Чтобы получить пакет в другом каталоге, укажите Compose файл явно:
+```bash
+cd ~/Downloads
+docker compose -f "/путь/к/ymrpm/docker-compose.yaml" run --rm --build ymrpm
+```
+
+### Флаги и примечания
+- `--rm` удаляет контейнер после завершения.
+- `--build` пересобирает образ перед запуском. Используйте его после обновления скрипта или `Dockerfile`. Если образа `ymrpm:local` нет, Compose соберёт его сам.
+- Скрипт выполняется под пользователем `makerpm` с `sudo` без пароля. Пароль вводить не нужно.
+- Пользователь контейнера должен иметь право писать в целевой каталог. По умолчанию UID/GID пользователя `makerpm` равны 1000. Если ваш UID/GID другие, задайте их (не используйте `sudo`: он сбрасывает эти переменные):
+  ```bash
+  USER_UID=$(id -u) USER_GID=$(id -g) docker compose run --rm --build ymrpm
+  ```
+- В системах с SELinux (например, Fedora) опция монтирования `:z` в `docker-compose.yaml` даёт контейнеру право писать в каталог.
 
