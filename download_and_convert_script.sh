@@ -162,7 +162,9 @@ pwd
 ls -latr
 
 yandex_music_rpm_package_name=$(ls ./*.rpm | tail -1)
-cp $yandex_music_rpm_package_name $download_dirname/
+yandex_music_rpm_version=$(rpm -qp --qf '%{VERSION}' "$yandex_music_rpm_package_name")
+yandex_music_rpm_output_name="yandexmusic-${yandex_music_rpm_version}.rpm"
+cp "$yandex_music_rpm_package_name" "$download_dirname/$yandex_music_rpm_output_name"
 rm -rf $yandex_music_rpm_package_name
 
 pwd
@@ -183,6 +185,6 @@ rm -rf $rpmbuild_specs_dir/$yandex_music_rpm_package_name
 
 
 echo -ne "${CYAN}\n<------------------------------------------------------>\n"
-echo "Your Yandex Music $download_dirname/${yandex_music_rpm_package_name#./} package has been successfully created. Good luck!"
+echo "Your Yandex Music $download_dirname/$yandex_music_rpm_output_name package has been successfully created. Good luck!"
 echo -ne "<------------------------------------------------------>\n\n${NC}"
 
