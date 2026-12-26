@@ -28,7 +28,7 @@ jobs:
                 This release contains build of Yandex Music desktop app
                   - version: ${{ env.VERSION }}
                   - build for: x86_64 systems.
-                  - Name of package: yandexmusic-${{ env.VERSION }}-x86_64.rpm
+                  - Name of package: yandexmusic-${{ env.VERSION }}.rpm
 
                 # Tests:
                 Package tested on:
